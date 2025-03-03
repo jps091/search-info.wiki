@@ -16,7 +16,7 @@
             ```kotlin
             @Configuration
             class NaverClientConfiguration(
-            				// 다형성 활용
+            // 다형성 활용
                     private val naverApiKeyManager: NaverApiKeyManagerIfs
             ) {
                 @Bean
@@ -34,7 +34,8 @@
                     return NaverErrorDecoder(objectMapper)
                 }
             }
-            
+            ```
+            ```kotlin
             @Component
             @Profile("local", "prod")
             class NaverApiKeyLocalManager(
@@ -68,7 +69,8 @@
                     }
                 }
             }
-            
+            ```
+            ```kotlin
             @Component
             @Profile("global")
             class NaverApiKeyGlobalManager(
