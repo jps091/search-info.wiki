@@ -10,7 +10,7 @@
 ***
 
 - **해결 과정**
-    1. **JPA 대신** **JDBC Template을 도입하였습니다. 특히 batchUpdate를 통해 다수의 INSERT 쿼리 호출을 1번의 Bulk 쿼리로 대체해 약 2배의 Latency 개선(JPA 112ms, JDBC 51ms**)**을 할 수 있었습니다.**
+    1. **JPA 대신 JDBC Template을 도입하였습니다. 특히 batchUpdate()를 활용해 다수의 INSERT 요청을 네트워크 오버헤드 없이 한 번의 배치 실행으로 처리하여 약 2배의 Latency 개선(JPA 112ms → JDBC 51ms)을 달성하였습니다.**
         
         <img width="500" alt="image" src="https://github.com/user-attachments/assets/e724051e-f432-4581-b608-81d61ea600e2" />
         
