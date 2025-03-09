@@ -20,7 +20,10 @@
 
     2. 먄약 Redis를 사용했다면, 단일 스레드로 동작하기 때문에 동시성 문제를 걱정할 필요가 없지만, Caffeine은 JVM 기반으로 작동하므로 멀티 스레드 환경에서 **Race Condition**으로 인한 동시성 문제를 해결해야 합니다. 서비스는 단일 서버 환경에서 동작하기 때문에, JVM 수준에서 관리되는 **synchronized** 키워드를 활용한 모니터 락을 통해 동시성 문제를 해결했습니다.
 
-    3. 위에서 언급한 과정은 현시점에서 최적의 솔루션이지만, 서버 확장이 어렵다는 단점이 있습니다. 예상치 못한 트래픽 증가에 대비해 Redis와 분산락을 적용 및 채팅 관련 브로드캐스팅 기법도 Redis(Pub/Sub을 활용할 수 있도록 @Profile을 활용해 유연성을 확보했으며, CICD 자동화로 쉽게 배포할 수 있도록 구성했습니다.
+    3. 위에서 언급한 과정은 현시점에서 최적의 솔루션이지만, 서버 확장이 어렵다는 단점이 있습니다. 예상치 못한 트래픽 증가에 대비해 Redis와 분산락을 적용 및 채팅 관련 브로드캐스팅 기법도 Redis(Pub/Sub을 활용할 수 있도록 @Profile을 활용해 유연성을 확보했으며, 아래의 사진 구성 CICD 자동화로 쉽게 배포할 수 있도록 구성했습니다.
+        <img width="600" alt="image" src="https://github.com/user-attachments/assets/3ac27c0b-96b5-473a-bbe3-1cc0b7bb7dff" />
+
+
         - NaverApiKeyManagerIfs를 인터페이스로 설계하고 해당 구현체를  NaverApiKeyLocalManager, NaverApiKeyGlobalManager 각각 설계하여 다형성, @Profile을 통해 동적으로 스프링빈으로 활용할 수 있게 설계 하였습니다.
             
             ```kotlin
