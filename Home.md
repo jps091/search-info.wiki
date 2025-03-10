@@ -1,1 +1,1 @@
-Welcome to the search-info-server wiki!
+## 프로젝트를 진행 하는 동안의 모든 과정을 기록하는 공간입니다. <br> **오른쪽 카테고리 정리된 부분을 클릭 해주세요!!!!!**
