@@ -54,7 +54,10 @@ INSERT INTO search_keyword (keyword, created_at) VALUES ('Java', NOW()), ('Sprin
 
 ## 🎯 성과
 ✅ **JDBC batchUpdate 적용으로 INSERT 성능 2배 개선**
+
 ✅ **검색어 중복 방지 및 저장 공간 최적화**
+
 ✅ **ORM의 영속성 컨텍스트 오버헤드 제거 → 불필요한 트랜잭션 최소화**
+
 ✅ **대량 데이터 저장 시 JPA의 BULK INSERT 한계 이해 및 실전 적용 경험 획득**
 
