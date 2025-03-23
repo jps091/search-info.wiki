@@ -1,29 +1,55 @@
-- **개요**
-    - 외부 서버(DB, Naver API)와 통신 하는 상황에서, 가용성을 확보 하기위해 고민하였습니다.
-    
-***
+# 외부 서버 장애 대응 및 가용성 확보
 
-- **문제 파악**
-    1. 기존에는 Naver API 서버에서 결과를 받고 이를 토대로 DB에 저장하고 응답을 내려주는 방식으로 구성하였는데, 이때 DB 장애 시 사용자에게 응답을 내려주지 못하는 문제를 파악했습니다.
-    2. Naver API 서버 장애 시, 운영 서버에서는 API 서버의 복구를 기다리는 수밖에 없었습니다. 
-    
-***
+## 1. 개요
+- 외부 서버(DB, Naver API)와의 통신 중 장애가 발생할 경우 **서비스 가용성을 유지하는 전략**을 고민하였습니다.
 
-- **해결 과정**
-    1. DB 로직과 API 응답 로직을 **EventListener를 통해 분리**하였으며, 이벤트 처리 로직은 별도의 **Executor를 생성하여 메인 서비스 스레드와 분리하고 비동기**로 처리하였습니다. Executor의 스레드 수는 IO Bound 서버 특성과 요구 TPS를 기반으로 조정하여 설정하였습니다.
-        - 기본 스레드수 = 2  /  최대 스레드수 = 5  /  큐 사이즈 = 5
-        
-        <img width="800" height="100" alt="image" src="https://github.com/user-attachments/assets/a548e613-df3b-4ea5-8df4-aadb3687d3c7" />
-        
-    
-    1. 프로젝트는 **멀티 모듈 구조**(common, external, search)로 설계되었으며, 기존에는 external 모듈 하위에 Naver API 모듈만 존재했습니다. 그러나 API 서버 장애에 대응하기 위해 external 하위에 Kakao API 모듈을 추가하였습니다. 또한, **Naver API 서버의 장애 여부를 윈도우 크기 기반으로 판단하고 fallBack 메서드를 통해, Kakao API를 호출하도록 서킷 브레이커를 도입하여, 서비스 가용성을 확보하였습니다.**
-        
-        <img width="800" height="100" alt="image" src="https://github.com/user-attachments/assets/9ee9d926-c81d-44ef-acea-3e30cbfc5080" />
-        
+---
 
-***
-    
-- **성과**
-    - DB 로직과 외부 API 응답 로직을 EventListener로 분리하여, **비동기 처리를 통해 병목 현상을 최소화함으로써 서비스 가용성을 효과적으로 높일 수 있었습니다.** 또한, Executor를 활용한 스레드 분리를 통해 **메인 스레드에서 발생할 수 있는 블로킹 상황을 최소화**하고, 예기치 않은 DB 작업 지연이나 대기 시간으로 인해 **API 응답이 느려지거나 실패하는 상황을 방지할 수 있었습니다.**
-    - Executor 스레드 풀은 스레드를 분리할 수 있지만, 톰캣의 스레드 풀을 포함한 동일한 **JVM 메모리를 공유하고 이로 인한 자원 경합**이 발생합니다. 따라서 트래픽 증가 정도에  따라 비동기 큐 혹은 Scale Out 같은 인프라 솔루션을 도입하는 방식을 고려해야 할 수도 있습니다.
-    - 멀티 모듈 구조를 활용하여 외부 API 모듈(Naver, Kakao)을 독립적으로 관리하고, 추후 새로운 API 추가나 변경 시 코드 의존성을 최소화할 수 있는 기반을 마련했습니다. 또한, Naver API 서버 장애 시 Kakao API를 대체 호출하도록 설계하여 서비스 중단 없이 요청 처리가 가능하도록 구현했으며, 이를 통해 서비스 안정성과 확장성을 고려한 설계 및 장애 대응 전략을 학습할 수 있었습니다.
+## 2. 문제 파악
+1. **DB 장애 발생 시 응답 불가 문제**
+   - 기존 방식: Naver API에서 데이터를 받아 DB에 저장 후 클라이언트에게 응답 반환
+   - 문제점: **DB 장애 발생 시 API 응답도 불가능**, 사용자 경험 저하
+
+2. **외부 API 서버(Naver API) 장애 발생 시 대기 시간 증가**
+   - API 서버 복구를 기다리는 수밖에 없어 서비스 지연 발생
+
+---
+
+## 3. 해결 과정
+### 1) **DB 로직과 API 응답 로직 분리**
+- **EventListener 도입** → API 응답과 DB 저장을 비동기 처리
+- 별도 **Executor 생성하여 메인 스레드와 분리** (IO Bound 특성을 고려한 스레드 풀 설정)
+- 스레드 풀 설정값:
+  - 기본 스레드 수 = `2`
+  - 최대 스레드 수 = `5`
+  - 큐 사이즈 = `5`
+
+<img width="800" height="100" alt="image" src="https://github.com/user-attachments/assets/a548e613-df3b-4ea5-8df4-aadb3687d3c7" />
+
+### 2) **멀티 모듈 구조 적용**
+- 기존: `external` 모듈 내 `Naver API`만 존재
+- 개선: `external` 모듈 내 **`Kakao API` 추가**, 장애 발생 시 백업 역할 수행
+- **윈도우 크기 기반 장애 감지 + 서킷 브레이커 도입**
+  - Naver API 장애 발생 시 Kakao API로 자동 전환
+  
+```kotlin
+@CircuitBreaker(name = "naver", fallbackMethod = "fallbackSearch")
+fun search(query: String): SearchResult {
+    return naverClient.search(query)
+}
+
+fun fallbackSearch(query: String, ex: Throwable): SearchResult {
+    log.warn("Naver API 장애 발생, Kakao API로 전환")
+    return kakaoClient.search(query)
+}
+```
+<img width="800" height="100" alt="image" src="https://github.com/user-attachments/assets/9ee9d926-c81d-44ef-acea-3e30cbfc5080" />
+
+---
+
+## 4. 성과
+✅ **비동기 처리로 API 응답 지연 최소화 (EventListener + Executor 활용)**  
+✅ **서킷 브레이커를 통한 외부 API 장애 대비 (Naver → Kakao 전환)**  
+✅ **멀티 모듈 구조로 API 확장성 향상 및 장애 대응 체계 구축**  
+✅ **JVM 메모리 경합 최소화를 위한 스레드 분리 및 향후 Scale Out 대비**
+
