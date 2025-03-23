@@ -23,8 +23,8 @@
 ## 🛠️ 해결 과정
 ### 1️⃣ JPA → JDBC Template 전환으로 성능 최적화
 ✅ **JDBC Template의 `batchUpdate()`를 도입**하여 다수의 INSERT 요청을 **배치 처리**
+
 ✅ **네트워크 오버헤드 최소화** 및 **대량 데이터 삽입 성능 최적화**
-✅ **Latency: JPA(112ms) → JDBC(51ms)로 약 2배 개선!** 🚀
 
 📌 **쿼리 실행 비교**
 ```
@@ -41,7 +41,9 @@ INSERT INTO search_keyword (keyword, created_at) VALUES ('Java', NOW()), ('Sprin
 
 ### 2️⃣ ORDER BY 기반 통계 쿼리로 저장 공간 최적화
 ✅ 새로운 테이블 구조: **(키워드, 등록일, 검색 횟수(count))** 추가
+
 ✅ 검색어 존재 여부 확인 후 **UPDATE 실행** → 중복 데이터 최소화
+
 ✅ **GROUP BY 대신 ORDER BY 활용**하여 성능과 저장 공간 절충
 
 📌 **두 가지 방식 성능 비교**
