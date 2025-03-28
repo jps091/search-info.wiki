@@ -112,3 +112,30 @@
         ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
     }
     ```
+
+    ---
+    
+4. **lb.conf : upstream블럭에 가중치를 기반으로 로드밸런서 기능 정의**
+
+```
+http {
+    upstream search-info-server {
+        server search-info.n-e.kr weight=10;  # 기본 서버 (기본 가중치 높음)
+        server 43.201.73.11:8083 weight=0; # 백업 서버 (기본적으로 트래픽 없음)
+    }
+
+    server {
+        listen 80;
+
+        location / {
+            proxy_pass http://search-info-server;
+			      proxy_set_header Host $host;
+			      proxy_set_header X-Real-IP $remote_addr;
+			      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+			      proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+}
+```
+    
+
