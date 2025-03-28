@@ -66,9 +66,7 @@ search
 </br></br>
 
 - subprojects에서 공통 의존성을 통합해 중복을 방지
-
 - implementation project(':common')을 통해 모듈 간 결합도 완화
-
 - bootJar와 jar 설정을 조정해 빌드 아티팩트의 크기를 최적화
 ---
 
