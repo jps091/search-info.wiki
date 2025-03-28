@@ -44,7 +44,32 @@ fun fallbackSearch(query: String, ex: Throwable): SearchResult {
 }
 ```
 <img width="800" height="100" alt="image" src="https://github.com/user-attachments/assets/9ee9d926-c81d-44ef-acea-3e30cbfc5080" />
+</br></br>
 
+### 2.1) **멀티 모듈 구조 상세 COMMON, NEWS-API, EXTERNAL(NAVER, KAKAO)**
+
+
+```markdown
+search
+├── common # 공통 모듈
+├── external # 외부 API 모듈
+│   └── naver-api # 네이버 API 서버 모듈
+│   └── kakao-api # 카카오 API 서버 모듈
+└── news-api # 검색 서비스 모듈
+```
+
+
+### 2.2) **관련 모듈 의존성 파일**
+- common Gradle 파일은 최상위 Gradle 설정을 그대로 가져가기 때문에 존재하지 않음
+
+<img width="800" height="500" alt="image" src="https://github.com/user-attachments/assets/40e4da0f-e0c5-4557-8072-1d45ae185c8c" />
+</br></br>
+
+- subprojects에서 공통 의존성을 통합해 중복을 방지
+
+- implementation project(':common')을 통해 모듈 간 결합도 완화
+
+- bootJar와 jar 설정을 조정해 빌드 아티팩트의 크기를 최적화
 ---
 
 ## 4. 🎯 성과
