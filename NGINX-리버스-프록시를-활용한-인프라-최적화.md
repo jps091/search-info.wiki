@@ -52,9 +52,9 @@
     
     server {
         server_name search-info.n-e.kr;
-        **# server.forward-headers-strategy=native 설정을 해야** proxy_set_header **식별 가능**
+        # server.forward-headers-strategy=native 설정을 해야 proxy_set_header 식별 가능
         
-    	    **# 기본 RestAPI**
+    	  # 기본 RestAPI
           location ^~ /api/ {
     	      proxy_pass http://localhost:8083;
     	      proxy_set_header Host $host;
@@ -63,7 +63,7 @@
     	      proxy_set_header X-Forwarded-Proto $scheme;
     		  }
     			
-    			**# SSE 통신을 위한 API**  
+                  # SSE 통신을 위한 API
     		  location = /api/sse/connect {
     		    proxy_pass http://localhost:8083;
     		    proxy_buffering off;
@@ -73,7 +73,7 @@
     		    proxy_set_header X-Forwarded-Proto $scheme;
     			}
     			
-    	    **# 해당 API에 대해 IP당 호출 수 제한**
+    	    # 해당 API에 대해 IP당 호출 수 제한
     	    location = /api/v1/webs { 
             proxy_pass http://{백엔드 서버 도메인}:8083;
             limit_req zone=mylimit;
